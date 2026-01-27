@@ -11,9 +11,9 @@
 
 <meta name="author" content="Ghislain Geniaux" />
 
-<meta name="date" content="2025-12-03" />
+<meta name="date" content="2026-01-21" />
 
-<title>Speeding up GWR like models with mgwrsar package using Target Points, rough gaussian kernel and parallelisation</title>
+<title>Speeding up GWR like models with mgwrsar package using Target Points, truncated gaussian kernel and parallelization</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -1486,10 +1486,10 @@ font-size: 0.95em;
 
 
 <h1 class="title toc-ignore">Speeding up GWR like models with mgwrsar
-package using Target Points, rough gaussian kernel and
-parallelisation</h1>
+package using Target Points, truncated gaussian kernel and
+parallelization</h1>
 <h4 class="author">Ghislain Geniaux</h4>
-<h4 class="date">2025-12-03</h4>
+<h4 class="date">2026-01-21</h4>
 
 </div>
 
@@ -1539,23 +1539,23 @@ function.</p>
 <p>The release 1.0 of mgwrsar package proposes two improvements to speed
 up the computation of the GWR like models considered in the previous
 release of mgwrsar package, with or without spatial autocorrelation,
-through the joint use of Gaussian rough kernel and estimations based on
-target points subset. It proposes:</p>
+through the joint use of Gaussian truncated kernel and estimations based
+on target points subset. It proposes:</p>
 <ul>
 <li>use of target points : a method that considers a two stage procedure
 with computation of local regression on a subset of target points with
 three ways of selecting the target points and extrapolation on the full
 sample in a second stage.<br />
 </li>
-<li>use of gaussian rough kernel : a method in which only the distance
-to the <span class="math inline">\(NN\)</span> first neighbors are
-computed, with <span class="math inline">\(NN\)</span> sufficiently
+<li>use of gaussian truncated kernel : a method in which only the
+distance to the <span class="math inline">\(NN\)</span> first neighbors
+are computed, with <span class="math inline">\(NN\)</span> sufficiently
 large to contain optimal bandwidth, but sufficiently small to reduce
 significantly the number of distance computation and the number on non
 null weights in local samples.</li>
 </ul>
 <p>If we consider a sample of 4000 observations, the use of Gaussian
-rough kernel accelerates GWR computation by a factor of 2.5 without
+truncated kernel accelerates GWR computation by a factor of 2.5 without
 significant bias in the coefficients. Moreover, the use of suitable
 target points set accelerates GWR computation by a factor of 50 and
 surprisingly reduces the bias for final local coefficients by improving
@@ -1643,8 +1643,8 @@ zero for all others elements. Usual kernels are the Gaussian and
 bisquare kernels, with a bandwidth defined in distance or in number or
 neighbours for adaptive kernels.</p>
 </div>
-<div id="gwr-model-with-rough-gaussian-kernel" class="section level2">
-<h2>GWR model with rough gaussian kernel</h2>
+<div id="gwr-model-with-truncated-gaussian-kernel" class="section level2">
+<h2>GWR model with truncated gaussian kernel</h2>
 <p>One way to speed up GWR model estimation and to reduce the required
 amount of memory consists in increasing sparsity of the weight matrix
 <span class="math inline">\(W\)</span>. When one use <span class="math inline">\(k\)</span> first neighbors weighting scheme or an
@@ -1655,32 +1655,32 @@ sparsity of <span class="math inline">\(W\)</span> is to use truncated
 Gaussian kernels that shrink to zero weights when weights are very small
 or when it concerns observations beyond a given number of neighbors.</p>
 <p>In the first example, we show how to compute a GWR model without or
-with rough Gaussian kernel: we use an optimal bandwidth <span class="math inline">\(H\)</span> of 0.3, corresponding on average to the
-distance to the 25th neighbor and for the rough Gaussian kernel, only
-the first 300 neighbors (<em>NN=300</em>) are taken into account in the
-distance and weight calculations. We can observe in this case that the
-computation time is divided by 2. The larger the sample, the greater the
-relative improvement. We notice in this example where the optimal
+with truncated Gaussian kernel: we use an optimal bandwidth <span class="math inline">\(H\)</span> of 0.3, corresponding on average to the
+distance to the 25th neighbor and for the truncated Gaussian kernel,
+only the first 300 neighbors (<em>NN=300</em>) are taken into account in
+the distance and weight calculations. We can observe in this case that
+the computation time is divided by 2. The larger the sample, the greater
+the relative improvement. We notice in this example where the optimal
 bandwidth is far from the bound used to truncate the kernel, that the
-use of a rough Gaussian kernel has no detrimental effect. When the
+use of a truncated Gaussian kernel has no detrimental effect. When the
 optimal bandwidth is closer to the neighborhood used to truncate the
 Gaussian kernel, then the differences in the approximation will be
 larger and it may be recommended to increase the <span class="math inline">\(NN\)</span> parameter that defines the truncation
 neighborhood of the Gaussian kernel.</p>
 <pre class="r"><code>
-## without rough gaussian kernel
+## without truncated gaussian kernel
 ptm1&lt;-proc.time()
 model_GWR&lt;-MGWRSAR(formula = &#39;Y_gwr~X1+X2+X3&#39;, data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;),H=0.03, Model = &#39;GWR&#39;,control=list(SE=TRUE))
 (proc.time()-ptm1)[3]
 #&gt; elapsed 
-#&gt;   0.292
+#&gt;   0.285
 
-## with rough gaussian kernel
+## with truncated gaussian kernel
 ptm1&lt;-proc.time()
 model_GWR_grk&lt;-MGWRSAR(formula = &#39;Y_gwr~X1+X2+X3&#39;, data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;),H=0.03, Model = &#39;GWR&#39;,control=list(SE=TRUE,NN=300))
 (proc.time()-ptm1)[3]
 #&gt; elapsed 
-#&gt;   0.029
+#&gt;    0.03
 
 summary(model_GWR@Betav)
 #&gt;    Intercept            X1            X2              X3        
@@ -1758,7 +1758,7 @@ and variance, for result with target points. The time calculation is
 divided by 10 and, as mentionned before, the larger the sample, the
 greater the relative improvement is, with a time calculation divided by
 50 for big sample, particularly if this method is used in conjunction
-with rough gaussian kernel (see Geniaux 2024).</p>
+with truncated gaussian kernel (see Geniaux 2024).</p>
 <pre class="r"><code>## identify the target points
 TP=find_TP(formula = &#39;Y_gwr~X1+X2+X3&#39;, data =mydata,coords=coord,kt=6,type=&#39;residuals&#39;,ks=12)
 # only 91 targets points are used
@@ -1779,14 +1779,14 @@ ptm1&lt;-proc.time()
 model_GWR_tp&lt;-MGWRSAR(formula = &#39;Y_gwr~X1+X2+X3&#39;, data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;),H=10000, Model = &#39;GWR&#39;,control=list(SE=TRUE,TP=TP))
 (proc.time()-ptm1)[3]
 #&gt; elapsed 
-#&gt;   0.283
+#&gt;   0.284
 
-# GWR with target points and rough gaussian kernel
+# GWR with target points and truncated gaussian kernel
 ptm1&lt;-proc.time()
 model_GWR_tp_NN&lt;-MGWRSAR(formula = &#39;Y_gwr~X1+X2+X3&#39;, data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;),H=10000, Model = &#39;GWR&#39;,control=list(SE=TRUE,TP=TP,NN=300))
 (proc.time()-ptm1)[3]
 #&gt; elapsed 
-#&gt;   0.064
+#&gt;   0.063
 
 
 ## comparison of betas estimates
@@ -1808,7 +1808,7 @@ summary(model_GWR_tp@Betav)
 #&gt;  Mean   :-1.396   Mean   :0.4741   Mean   :2.508   Mean   :-1.0595  
 #&gt;  3rd Qu.:-1.349   3rd Qu.:0.4760   3rd Qu.:2.575   3rd Qu.:-1.0287  
 #&gt;  Max.   :-1.155   Max.   :0.5038   Max.   :2.938   Max.   :-0.8473
-# GWR with target points and rough gaussian kernel
+# GWR with target points and truncated gaussian kernel
 summary(model_GWR_tp_NN@Betav)
 #&gt;    Intercept             X1               X2                X3         
 #&gt;  Min.   :-2.0514   Min.   :0.2226   Min.   :-0.2742   Min.   :-1.5937  
@@ -1824,7 +1824,7 @@ summary(model_GWR_tp_NN@Betav)
 time for finding the optimal bandwith, and are available in the
 <em>bandwiths_MGWRASR</em> function. The next example compares the time
 for finding an optimal bandwidth for full GWR and for GWR with target
-points sample and rough gaussian kernel.</p>
+points sample and truncated gaussian kernel.</p>
 <p>Time for finding the optimal bandwith is divided by around 8, and
 here again, larger improvements can be achieved when sample size are
 larger. In this example, the optimal bandwidth is smaller for methods
@@ -1841,20 +1841,25 @@ without target points.</p>
 <pre class="r"><code>
 ## identify optimal bandwidth for a GWR model non-adaptive kernel (the bandwidth is a distance)
 res1=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=F),lower.bound=500, upper.bound=100000,tolerance=0.001,show_progress=FALSE)
-res1$minimum 
+#&gt; Warning: `golden_search_bandwidth()` was deprecated in mgwrsar 1.3.#.
+#&gt; ℹ Please use `search_bandwidths()` instead.
+#&gt; This warning is displayed once every 8 hours.
+#&gt; Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+#&gt; generated.
+res1$minimum
 #&gt; [1] 704.6604
-res1$objective 
+res1$objective
 #&gt; [1] -2068.684
 
 
 ## identify optimal bandwidth for a GWR model adaptive gaussian kernel (the bandwidth is a number of neighbors)
 res2=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-res2$minimum 
+res2$minimum
 #&gt; [1] 5
-res2$objective 
+res2$objective
 #&gt; [1] -1767.636
 
-model_opt&lt;-res2$model
+model_opt&lt;-res2$best_model
 summary(model_opt)
 #&gt; ------------------------------------------------------
 #&gt; Call:
@@ -1873,7 +1878,7 @@ summary(model_opt)
 #&gt;    Computation time: 0.028 sec
 #&gt;    Use of Target Points: NO 
 #&gt;    Use of rough kernel approximation: YES (300 neighbors) 
-#&gt;    Parallel computing: FALSE (ncore = 1) 
+#&gt;    Parallel computing: (ncore = 1) 
 #&gt;    Number of data points: 1000 
 #&gt; ------------------------------------------------------
 #&gt; Coefficients Summary:
@@ -1900,13 +1905,16 @@ length(TP)
 #&gt; [1] 91
 
 # identify the optimal bandwidth using GWR estimations with target points and AICc criterion
-res3=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-res3$minimum 
-#&gt; [1] 15
-res3$objective 
-#&gt; [1] -234.2819
+res3=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=500,criterion=&#39;CV&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=500,tolerance=0.001,show_progress=FALSE)
+res3$minimum
+#&gt; [1] 10
+res3$objective
+#&gt; [1] 0.1639574
 
-model_opt&lt;-res3$model
+
+
+
+model_opt&lt;-res3$best_model
 summary(model_opt)
 #&gt; ------------------------------------------------------
 #&gt; Call:
@@ -1919,61 +1927,63 @@ summary(model_opt)
 #&gt;    Spatial Kernel  : gauss (Adaptive / Neighbors) 
 #&gt; ------------------------------------------------------
 #&gt; Bandwidth Configuration:
-#&gt;    Spatial Bandwidth (H): 15 
+#&gt;    Spatial Bandwidth (H): 10 
 #&gt; ------------------------------------------------------
 #&gt; Model Settings:
-#&gt;    Computation time: 0.217 sec
+#&gt;    Computation time: 0.064 sec
 #&gt;    Use of Target Points: YES 
 #&gt;    Number of Target Points: 91 
-#&gt;    Use of rough kernel approximation: YES (300 neighbors) 
-#&gt;    Parallel computing: FALSE (ncore = 1) 
+#&gt;    Use of rough kernel approximation: YES (500 neighbors) 
+#&gt;    Parallel computing: (ncore = 1) 
 #&gt;    Number of data points: 1000 
 #&gt; ------------------------------------------------------
 #&gt; Coefficients Summary:
 #&gt;    [Varying Parameters]
 #&gt;    Intercept             X1                X2                X3         
-#&gt;  Min.   :-2.9461   Min.   :0.09527   Min.   :-0.7167   Min.   :-1.8050  
-#&gt;  1st Qu.:-1.5492   1st Qu.:0.39005   1st Qu.: 1.3385   1st Qu.:-1.3030  
-#&gt;  Median :-0.9803   Median :0.55775   Median : 1.6972   Median :-1.0123  
-#&gt;  Mean   :-0.8659   Mean   :0.50634   Mean   : 1.7297   Mean   :-1.0131  
-#&gt;  3rd Qu.:-0.4215   3rd Qu.:0.63268   3rd Qu.: 2.5500   3rd Qu.:-0.7576  
-#&gt;  Max.   : 1.4875   Max.   :0.86435   Max.   : 3.3842   Max.   :-0.2177  
+#&gt;  Min.   :-3.0124   Min.   :0.07541   Min.   :-0.6931   Min.   :-1.8244  
+#&gt;  1st Qu.:-1.5764   1st Qu.:0.37428   1st Qu.: 1.3000   1st Qu.:-1.2763  
+#&gt;  Median :-0.9812   Median :0.56439   Median : 1.6980   Median :-1.0172  
+#&gt;  Mean   :-0.8637   Mean   :0.50621   Mean   : 1.7166   Mean   :-1.0089  
+#&gt;  3rd Qu.:-0.3596   3rd Qu.:0.64419   3rd Qu.: 2.5998   3rd Qu.:-0.7477  
+#&gt;  Max.   : 1.5342   Max.   :0.88441   Max.   : 3.3711   Max.   :-0.1988  
 #&gt; ------------------------------------------------------
 #&gt; Diagnostics:
-#&gt;    Effective degrees of freedom: 820.91 
-#&gt;    AICc: -234.28 
-#&gt;    Residual sum of squares: 29.89 
-#&gt;    RMSE: 0.1729 
+#&gt;    Effective degrees of freedom: 759.27 
+#&gt;    AICc: -168.39 
+#&gt;    Residual sum of squares: 26.19 
+#&gt;    RMSE: 0.1618 
 #&gt; ------------------------------------------------------
 
 ## target points with CV criteria 
 # identify the optimal bandwidth using GWR estimations with target points and CV criterion
 # for a gaussian kernel the support is non-finite (NN allows to truncate)
 res4=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;CV&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-res4$minimum 
+res4$minimum
 #&gt; [1] 8
+res4$objective
+#&gt; [1] 0.1655307
 
 ## comparison with other adaptive kernels, with criterion AICc and target points
 # epanechnikov kernel (&#39;epane&#39;)
 
-res5=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;epane&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=8, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-res5$minimum 
-#&gt; [1] 48
-res5$objective 
-#&gt; [1] -359.1012
+res5=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;epane&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
+res5$minimum
+#&gt; [1] 47
+res5$objective
+#&gt; [1] -358.5365
 
 # triangle kernel (&#39;triangle&#39;) (NN is the max number of neighbors used to compute the kernel)
 res6=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;triangle&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T),lower.bound=8, upper.bound=300,tolerance=0.001,show_progress=FALSE)
 res6$minimum
 #&gt; [1] 21
-res6$objective 
+res6$objective
 #&gt; [1] -1866.436
 
 # bisquare kernel (&#39;bisq&#39;)
 res7=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = mydata,coords=coord, fixed_vars=NULL,kernels=c(&#39;bisq&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=8, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-res7$minimum 
+res7$minimum
 #&gt; [1] 74
-res7$objective 
+res7$objective
 #&gt; [1] -329.2572</code></pre>
 </div>
 <div id="prediction-with-target-points" class="section level2">
@@ -2017,56 +2027,72 @@ newdata$Y_gwr=0
 # GWR model estimate on insample data, bandwidth optimization with CV
 res_CV=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;bisq&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;CV&#39;,adaptive=T),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
 res_CV$minimum
+#&gt; [1] 25
 
 # GWR model estimate on insample data, bandwidth optimization with AICc
 res_AICc=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
 res_AICc$minimum
+#&gt; [1] 5
 
 ### GWR model with target points 
 # identification of target points
 TP=find_TP(formula = &#39;Y_gwr~X1+X2+X3&#39;, data =data_in,coords=coord_in,ks=16,kt=4,type=&#39;residuals&#39;)
 # only 158 targets points are used
 length(TP)
+#&gt; [1] 141
 
 ## bandwidth optimization with target points
 #cross-validation
 resTP_CV=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;CV&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-resTP_CV$minimum 
+resTP_CV$best_model@H
+#&gt; [1] 5
 
 # AICc
 resTP_AICc=golden_search_bandwidth(formula=&#39;Y_gwr~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model = &#39;GWR&#39;,control=list(verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
-resTP_AICc$minimum 
+resTP_AICc$best_model@H
+#&gt; [1] 8
 
 
 ### Predictions
 ### without TP
 
 # with CV
-Y_pred=predict(res_CV$model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
+Y_pred=predict(res_CV$best_model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
 head(Y_pred)
+#&gt; [1] 0.4603306 3.4406658 2.1370098 1.3869427 0.4462437 0.9683799
 head(mydata$Y_gwr[index_out])
+#&gt; [1] 0.5296032 3.5039547 2.1543632 1.4290184 0.5206367 1.0157827
 sqrt(mean((mydata$Y_gwr[index_out]-Y_pred)^2)) 
+#&gt; [1] 0.1058302
 
 # with AICc
-Y_pred=predict(res_AICc$model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
+Y_pred=predict(res_AICc$best_model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
 head(Y_pred)
+#&gt; [1] 0.4847592 3.4335111 2.1446966 1.3693631 0.4337177 0.9821766
 head(mydata$Y_gwr[index_out])
+#&gt; [1] 0.5296032 3.5039547 2.1543632 1.4290184 0.5206367 1.0157827
 sqrt(mean((mydata$Y_gwr[index_out]-Y_pred)^2)) 
+#&gt; [1] 0.1016036
 
 ### with TP
 
 # with CV
-Y_pred=predict(resTP_CV$model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
+Y_pred=predict(resTP_CV$best_model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
 head(Y_pred)
+#&gt; [1] 0.5204875 3.4394274 2.1367831 1.3402248 0.4642928 0.9311515
 head(mydata$Y_gwr[index_out])
+#&gt; [1] 0.5296032 3.5039547 2.1543632 1.4290184 0.5206367 1.0157827
 sqrt(mean((mydata$Y_gwr[index_out]-Y_pred)^2)) 
+#&gt; [1] 0.1219635
 
 # with AICc
-Y_pred=predict(resTP_AICc$model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
+Y_pred=predict(resTP_AICc$best_model, newdata=newdata, newdata_coords=newdata_coords,method_pred=&#39;tWtp_model&#39;)
 head(Y_pred)
+#&gt; [1] 0.6183239 3.4317253 2.1023197 1.3309833 0.5383337 0.9088103
 head(mydata$Y_gwr[index_out])
+#&gt; [1] 0.5296032 3.5039547 2.1543632 1.4290184 0.5206367 1.0157827
 sqrt(mean((mydata$Y_gwr[index_out]-Y_pred)^2)) 
-</code></pre>
+#&gt; [1] 0.1425749</code></pre>
 <p>Prediction of <em>MGWRSAR_1_0_kv</em> model using TP/ no TP and Best
 Linear Unbiased Predictor (BLUP) :</p>
 <pre class="r"><code>### Spatial weigths matrices
@@ -2084,16 +2110,16 @@ length(TP)
 ## model MGWRSAR_1_0_kv, adaptive gaussian kernel, target points, criterion=&#39;AICc&#39;
 res_MGWRSAR_1_0_kv_TP=golden_search_bandwidth(formula=&#39;Y_mgwrsar_1_0_kv~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model =&#39;MGWRSAR_1_0_kv&#39;,control=list(W=W_in,verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T,TP=TP),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
 #optimal bandwidth
-res_MGWRSAR_1_0_kv_TP$minimum 
+res_MGWRSAR_1_0_kv_TP$best_model@H
 
-summary(res_MGWRSAR_1_0_kv_TP$model)
+summary(res_MGWRSAR_1_0_kv_TP$best_model)
 
 ## model MGWRSAR_1_0_kv, adaptive gaussian kernel, criterion=&#39;CV&#39; 
 res_MGWRSAR_1_0_kv=golden_search_bandwidth(formula=&#39;Y_mgwrsar_1_0_kv~X1+X2+X3&#39;,Ht=NULL,data = data_in,coords=coord_in, fixed_vars=NULL,kernels=c(&#39;gauss&#39;), Model =&#39;MGWRSAR_1_0_kv&#39;,control=list(W=W_in,verbose=F,NN=300,criterion=&#39;AICc&#39;,adaptive=T),lower.bound=2, upper.bound=300,tolerance=0.001,show_progress=FALSE)
 #optimal bandwidth
-res_MGWRSAR_1_0_kv$minimum 
+res_MGWRSAR_1_0_kv$best_model@H
 
-summary(res_MGWRSAR_1_0_kv$model)
+summary(res_MGWRSAR_1_0_kv$best_model)
 
 ### Predictions 
 # build outsample fold
@@ -2103,13 +2129,13 @@ newdata$Y_mgwrsar_1_0_kv=0
 
 ## without Best Linear Unbiased Predictor (type=&#39;YTC&#39;)
 ## without TP
-Y_pred=predict(res_MGWRSAR_1_0_kv$model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;YTC&#39;)
+Y_pred=predict(res_MGWRSAR_1_0_kv$best_model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;YTC&#39;)
 head(Y_pred)
 RMSE_YTC=sqrt(mean((mydata$Y_mgwrsar_1_0_kv[index_out]-Y_pred)^2))
 RMSE_YTC
 
 ## with TP
-Y_pred=predict(res_MGWRSAR_1_0_kv_TP$model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;YTC&#39;)
+Y_pred=predict(res_MGWRSAR_1_0_kv_TP$best_model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;YTC&#39;)
 head(Y_pred)
 RMSE_YTC=sqrt(mean((mydata$Y_mgwrsar_1_0_kv[index_out]-Y_pred)^2))
 RMSE_YTC
@@ -2117,13 +2143,13 @@ RMSE_YTC
 
 ## Using Best Linear Unbiased Predictor (type=&#39;BPN&#39;)
 ## without TP
-Y_pred=predict(res_MGWRSAR_1_0_kv$model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;BPN&#39;)
+Y_pred=predict(res_MGWRSAR_1_0_kv$best_model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;BPN&#39;)
 head(Y_pred)
 RMSE_YTC=sqrt(mean((mydata$Y_mgwrsar_1_0_kv[index_out]-Y_pred)^2))
 RMSE_YTC 
 
 ## with TP
-Y_pred=predict(res_MGWRSAR_1_0_kv_TP$model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;BPN&#39;)
+Y_pred=predict(res_MGWRSAR_1_0_kv_TP$best_model, newdata=newdata, newdata_coords=newdata_coord,W=W,type=&#39;BPN&#39;)
 head(Y_pred)
 RMSE_YTC=sqrt(mean((mydata$Y_mgwrsar_1_0_kv[index_out]-Y_pred)^2))
 RMSE_YTC 
