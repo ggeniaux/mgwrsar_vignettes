@@ -19,6 +19,7 @@ Click on a topic below to view the full interactive documentation in your browse
 | **Speeding up GWR** | Speeding up GWR like models with mgwrsar package using Target Points, rough gaussian kernel and parallelisation. | [**View Vignette**](https://ggeniaux.github.io/mgwrsar_vignettes/Speeding_up_GWR_like_models.html) |
 | **Space-Time GWR** | GWR and MGWR with Space-Time Kernels. | [**View Vignette**](https://ggeniaux.github.io/mgwrsar_vignettes/GWR-with-Space-Time-Kernels.html) |
 | **Multiscale GWR** |Multiscale GWR using top down scale approaches. | [**View Vignette**](https://ggeniaux.github.io/mgwrsar_vignettes/Multiscale-GWR-using-top-down-scale-approach.html) |
+| **Multiscale GWR by boosting** | Multiscale GWR by top-down scale boosting with `tdsb_mgwr()`: estimation, prediction, global stop and local freezing. | [**View Vignette**](https://ggeniaux.github.io/mgwrsar_vignettes/Multiscale-GWR-by-top-down-scale-boosting.html) |
 
 > *Note: If a link returns a 404 error, please check that the corresponding HTML file is present in this repository.*
 
