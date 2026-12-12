@@ -354,8 +354,8 @@ weighted regression (MGWR; Fotheringham et al. 2017) addresses the first
 difference only: each coefficient receives one bandwidth, the same over
 the whole study area, found by a backfitting that repeats the bandwidth
 searches. <code>tdsb_mgwr()</code> implements top-down scale boosting
-(Geniaux 2026b), an estimator without backfitting that addresses both.
-For the model <span class="math inline">\(y_i=\sum_k
+(Geniaux and Martinez 2026), an estimator without backfitting that
+addresses both. For the model <span class="math inline">\(y_i=\sum_k
 x_{ik}\,\beta_k(u_i,v_i)+\varepsilon_i\)</span>, it works as
 follows.</p>
 <ol style="list-style-type: decimal">
@@ -380,7 +380,7 @@ of local fits is fixed in advance.</p>
 </div>
 <div id="example-estimation-and-prediction" class="section level2">
 <h2>Example: estimation and prediction</h2>
-<p>We simulate the multiscale design of Geniaux (2026a) with mgwrsar
+<p>We simulate the multiscale design of Geniaux (2026) with mgwrsar
 1.5.1: an intercept and three covariates, uniform locations on the unit
 square, and four coefficients of decreasing scale (a linear trend, a
 broad dome, a surface whose frequency increases from west to east, and a
@@ -687,11 +687,11 @@ boosting is then within 0.019 of the two-stage estimator
 <p>Fotheringham, A. S., Yang, W. and Kang, W. (2017). Multiscale
 geographically weighted regression (MGWR). <em>Annals of the American
 Association of Geographers</em>, 107(6), 1247–1265.</p>
-<p>Geniaux, G. (2026a). Top-down scale approaches for multiscale GWR
-with locally adaptive bandwidths. <em>Journal of Geographical
-Systems</em>, 28(1), 27–76. <a href="https://doi.org/10.1007/s10109-025-00481-4" class="uri">https://doi.org/10.1007/s10109-025-00481-4</a></p>
-<p>Geniaux, G. (2026b). Multiscale geographically weighted regression by
-top-down scale boosting. Manuscript submitted for publication.</p>
+<p>Geniaux, G. (2026). Top-down scale approaches for multiscale GWR with
+locally adaptive bandwidths. <em>Journal of Geographical Systems</em>,
+28(1), 27–76. <a href="https://doi.org/10.1007/s10109-025-00481-4" class="uri">https://doi.org/10.1007/s10109-025-00481-4</a></p>
+<p>Geniaux, G. and Martinez, C. (2026). Multiscale geographically
+weighted regression by top-down scale boosting. Preprint.</p>
 </div>
 
 
